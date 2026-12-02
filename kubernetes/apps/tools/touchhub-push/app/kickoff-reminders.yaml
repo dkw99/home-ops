@@ -1,0 +1,60 @@
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: touchhub-kickoff-reminders
+spec:
+  schedule: "* * * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 30
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: 90
+      backoffLimit: 0
+      template:
+        spec:
+          automountServiceAccountToken: false
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: runner
+              image: python:3.13-alpine
+              command:
+                - "python"
+                - "-u"
+                - "/runner/run.py"
+                - "reminders"
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - "ALL"
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+                limits:
+                  memory: 64Mi
+              env:
+                - name: TOUCHHUB_SCHEDULER_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: touchhub-push-credentials
+                      key: token
+              volumeMounts:
+                - name: runner
+                  mountPath: /runner
+                  readOnly: true
+          volumes:
+            - name: runner
+              configMap:
+                name: touchhub-push-runner

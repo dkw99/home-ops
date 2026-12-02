@@ -1,5 +1,6 @@
 import json
 import os
+from sys import argv
 from time import monotonic
 from urllib.error import HTTPError
 from urllib.parse import urlencode
@@ -65,23 +66,38 @@ def run(call):
     return int(bool(failures or pending or divisions_checked != len(work["divisions"])))
 
 
+def run_reminders(call):
+    deadline = monotonic() + 45
+    attempted = 0
+    while True:
+        result = call("reminders")
+        attempted += result["attempted"]
+        pending = result["pending"]
+        if not pending or monotonic() >= deadline:
+            print(f"Kickoff reminders: attempted {attempted} deliveries, pending={pending}")
+            return int(bool(pending))
+
+
 def main():
+    scope = argv[1] if len(argv) == 2 else "general"
+    if scope not in ("general", "reminders"):
+        raise ValueError("Unknown dispatch scope")
     token = os.environ["TOUCHHUB_SCHEDULER_TOKEN"]
     if not token:
         raise ValueError("Empty scheduler token")
     opener = build_opener(NoRedirect())
 
     def call(task=None, **params):
-        url = f"{HUB}?{urlencode(dict(dispatch=task, **params))}" if task else HUB
+        url = f"{HUB}?{urlencode(dict(dispatch=task, scope=scope, **params))}" if task else HUB
         headers = {"Authorization": f"Bearer {token}", "User-Agent": "TouchHubScheduler/1.0"}
         request = Request(url, method="POST", headers=headers)
         try:
-            with opener.open(request, timeout=60) as response:
+            with opener.open(request, timeout=40 if scope == "reminders" else 60) as response:
                 return json.load(response)
         except HTTPError as error:
             raise OSError(f"Touch Hub {task or 'refresh'} returned HTTP {error.code}") from None
 
-    return run(call)
+    return run_reminders(call) if scope == "reminders" else run(call)
 
 
 if __name__ == "__main__":
