@@ -5,7 +5,6 @@ metadata:
   name: touchhub-push
 spec:
   schedule: "*/15 * * * *"
-  suspend: true
   timeZone: Etc/UTC
   concurrencyPolicy: Forbid
   startingDeadlineSeconds: 180

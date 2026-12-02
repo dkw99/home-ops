@@ -73,7 +73,8 @@ def main():
 
     def call(task=None, **params):
         url = f"{HUB}?{urlencode(dict(dispatch=task, **params))}" if task else HUB
-        request = Request(url, method="POST", headers={"Authorization": f"Bearer {token}"})
+        headers = {"Authorization": f"Bearer {token}", "User-Agent": "TouchHubScheduler/1.0"}
+        request = Request(url, method="POST", headers=headers)
         try:
             with opener.open(request, timeout=60) as response:
                 return json.load(response)
