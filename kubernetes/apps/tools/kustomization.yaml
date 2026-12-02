@@ -8,3 +8,4 @@ resources:
   # Flux-Kustomizations
   - ./intel-device-plugin/ks.yaml
   - ./node-feature-discovery/ks.yaml
+  - ./touchhub-push/ks.yaml
