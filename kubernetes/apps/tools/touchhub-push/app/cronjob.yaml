@@ -4,7 +4,7 @@ kind: CronJob
 metadata:
   name: touchhub-push
 spec:
-  schedule: "*/15 * * * *"
+  schedule: "*/5 * * * *"
   timeZone: Etc/UTC
   concurrencyPolicy: Forbid
   startingDeadlineSeconds: 180
