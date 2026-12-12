@@ -34,7 +34,7 @@ spec:
           app:
             image:
               repository: bnutzer/otbr-tcp
-              tag: latest@sha256:1e157be11128edabdc2f1b6f8a3f3c75caedbbbea9824735a774a97ba4c6ec11
+              tag: latest@sha256:4c42a666d17e2bd68a3b96f010e306580771aee10f97b63fe23480375c60d50f
             env:
               OTBR_BACKBONE_IF: lan0
               OT_LOG_LEVEL: "5"
